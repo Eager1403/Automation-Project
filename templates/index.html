@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instagram Auto Comment Bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to right, #f2f2f2, #e6e6e6);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        #verification-section {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .status-message {
+            text-align: center;
+            margin-top: 10px;
+            color: #d9534f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Instagram Auto Comment Bot</h2>
+        <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username">
+        </div>
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password">
+        </div>
+        <button onclick="login()">Login</button>
+
+        <div id="verification-section">
+            <div class="form-group">
+                <label for="code">Verification Code</label>
+                <input type="text" id="code">
+            </div>
+            <button onclick="verify()">Verify</button>
+        </div>
+
+        <div class="form-group">
+            <label for="targets">Target Usernames (comma separated)</label>
+            <input type="text" id="targets">
+        </div>
+        <div class="form-group">
+            <label for="message">Comment Message</label>
+            <textarea id="message" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+            <label for="interval">Interval (seconds)</label>
+            <input type="number" id="interval" value="10">
+        </div>
+        <button onclick="startCommenting()">Start Commenting</button>
+        <button onclick="stopCommenting()" style="margin-top: 10px; background-color: #d9534f;">Stop Commenting</button>
+
+        <p class="status-message" id="status"></p>
+    </div>
+
+    <script>
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'CHALLENGE_REQUIRED') {
+                    document.getElementById('verification-section').style.display = 'block';
+                }
+                document.getElementById('status').innerText = data.status;
+            });
+        }
+
+        function verify() {
+            const username = document.getElementById('username').value;
+            const code = document.getElementById('code').value;
+
+            fetch('/verify', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, code })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+            });
+        }
+
+        function startCommenting() {
+            const username = document.getElementById('username').value;
+            const targets = document.getElementById('targets').value.split(',').map(x => x.trim());
+            const message = document.getElementById('message').value;
+            const interval = document.getElementById('interval').value;
+
+            fetch('/start', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, targets, message, interval })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+            });
+        }
+
+        function stopCommenting() {
+            const username = document.getElementById('username').value;
+
+            fetch('/stop', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('status').innerText = data.status;
+            });
+        }
+    </script>
+</body>
+</html>
